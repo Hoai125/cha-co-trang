@@ -1,5 +1,5 @@
 // Lưu app vào máy để mở được khi mất mạng
-const V='cha-e3dcfe20',F=["./", "cha-lua.webp", "fonts/BeVietnamPro-latin-500.woff2", "fonts/BeVietnamPro-latin-800.woff2", "fonts/BeVietnamPro-vietnamese-500.woff2", "fonts/BeVietnamPro-vietnamese-800.woff2", "fonts/DelaGothicOne-latin.woff2", "fonts/DelaGothicOne-vietnamese.woff2", "gio-thu.webp", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "qrcode.js"]
+const V='cha-16293fb7',F=["./", "cha-lua.webp", "fonts/BeVietnamPro-latin-500.woff2", "fonts/BeVietnamPro-latin-800.woff2", "fonts/BeVietnamPro-vietnamese-500.woff2", "fonts/BeVietnamPro-vietnamese-800.woff2", "fonts/DelaGothicOne-latin.woff2", "fonts/DelaGothicOne-vietnamese.woff2", "gio-thu.webp", "icon-180.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "qrcode.js"]
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>skipWaiting())))
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('cha-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())))
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return

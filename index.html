@@ -38,7 +38,7 @@ nav button[aria-current=page]{color:var(--do);border-color:var(--do)}
 .ky{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.ky button{background:var(--nhat);border:2px solid var(--ke);border-radius:10px;height:52px;white-space:nowrap;font-size:15px}.ky b{font-size:20px}.ky .khac{grid-column:span 2;font-weight:800;font-size:16px}.ky button[aria-pressed=true]{background:var(--do);border-color:var(--do);color:#fff}
 .nhanh button{border:2px solid var(--ke)}.nhanh .khac{grid-column:1/-1}.nhanh button[aria-pressed=true]{background:var(--do);border-color:var(--do);color:#fff}
 .qr{text-align:center}.qr svg{display:block;width:min(100%,270px);height:auto;margin:auto}.qr b{display:block;font-size:19px}
-.gia{margin-bottom:16px;font-size:19px}
+.gia{margin:14px 0 6px;font-size:19px}.chinh{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-bottom:18px}.chinh button{background:var(--nhat);border:2px solid var(--ke);border-radius:10px;font-size:26px;font-weight:800}.chinh input{text-align:center;font-weight:800;font-size:22px}
 .dong{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ke);min-height:60px}
 .dong>button:first-child,.dong>div:first-child{flex:1;text-align:left;padding:8px 0;overflow-wrap:anywhere}
 .dong small{display:block;color:var(--mo);font-size:15px}.dong strong{font-weight:800;font-size:18px;white-space:nowrap}
@@ -102,7 +102,7 @@ const khoWeb=(db,id)=>{const g='data/users/'+id,cm=db.collection(g),cn=db.collec
  xoa(b){return doi(b.ngay,l=>l.filter(x=>x.id!==b.id))},
  async thang(t){return(await cn.where('ngay','>=',t+'-01').where('ngay','<=',t+'-31').get()).docs.reduce((a,d)=>a+cong(d.data().ds||[]),0)}}}
 
-const MON=[{id:'cha-lua',ten:'Chả lụa',anh:'cha-lua.webp'},{id:'gio-thu',ten:'Giò thủ',anh:'gio-thu.webp'}]
+const MON=[{id:'cha-lua',ten:'Chả lụa',gia:160000,anh:'cha-lua.webp'},{id:'gio-thu',ten:'Giò thủ',gia:160000,anh:'gio-thu.webp'}]
 const KY=[[500,'Nửa'],[1000,'1'],[1500,'1,5'],[2000,'2'],[3000,'3'],[5000,'5']], TO=[100000,200000,500000]
 let kho=null, tab='ban', gia={}, can=nho.get('can',{}), ngay=nay(), ban=[], thang=0, T=null, hoi='', hen=0, dangLuu=false
 const bao=s=>{$('bao').textContent=s;$('bao').hidden=false;clearTimeout(hen);hen=setTimeout(()=>$('bao').hidden=true,2600)}
@@ -116,7 +116,10 @@ function maQR(t){let c=0xFFFF;const s=o('00','01')+o('01','12')+o('38',o('00','A
  for(const k of s){c^=k.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=(c&0x8000?c<<1^0x1021:c<<1)&0xFFFF}
  return s+c.toString(16).toUpperCase().padStart(4,'0')}
 function veQR(t){try{const q=qrcode(0,'M');q.addData(maQR(t));q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){return'<p>Chưa vẽ được mã, chuyển theo số tài khoản bên dưới.</p>'}}
-async function taiGia(){const l=await kho.mon();for(const m of MON){const x=l.find(y=>y.id===m.id)||l.find(y=>y.u==='kg'&&String(y.ten).trim().toLowerCase()===m.ten.toLowerCase());if(x)gia[m.id]=+x.gia||0}}
+// giá đã lưu ở bản này có v:1; chưa có thì dùng giá đặt sẵn trong MON
+async function taiGia(){for(const m of MON)gia[m.id]=m.gia;const l=await kho.mon();for(const m of MON){const x=l.find(y=>y.id===m.id&&y.v===1);if(x&&+x.gia)gia[m.id]=+x.gia}}
+// gõ 160 hiểu là 160.000
+const docGia=id=>{const n=+$('gia-'+id).value.replace(/\D/g,'')||0;return n<1000?n*1000:n}
 
 function ve(){
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
@@ -138,7 +141,7 @@ function ve(){
    +`<h2>Từng đơn (${ban.length})</h2>`+[...ban].reverse().map(b=>{const t=new Date(b.luc);return`<div class="dong"><div>${p2(t.getHours())}:${p2(t.getMinutes())}${b.ck?' · chuyển khoản':''}<small>${b.dong.map(x=>esc(x.ten)+' '+luong(x.q,x.u)).join(', ')}</small></div><strong>${tien(b.tien)}</strong><button class="xoa" data-a="xoaban" data-v="${esc(b.id)}">${hoi===b.id?'Xóa thật?':'Xóa'}</button></div>`}).join('')
    +`<button class="to n" style="width:100%;margin-top:18px" data-a="gui">${N?'Gửi sổ ngày này':'Chép sổ ngày này'}</button>`
   else h+='<p style="margin-top:20px;color:var(--mo)">Chưa có đơn nào trong ngày.</p>'
- }else h='<h2 style="margin-top:0">Giá bán 1 ký (đồng)</h2>'+MON.map(m=>`<label class="gia">${m.ten}<input type="text" id="gia-${m.id}" inputmode="numeric" autocomplete="off" placeholder="Nhập giá" value="${gia[m.id]?tien(gia[m.id]).slice(0,-1):''}"></label>`).join('')+'<button class="to" style="width:100%" data-a="luugia">Lưu giá</button>'
+ }else h='<h2 style="margin-top:0">Giá bán 1 ký (đồng)</h2>'+MON.map(m=>`<label class="gia" for="gia-${m.id}">${m.ten}</label><div class="chinh"><button data-a="bot" data-v="${m.id}" aria-label="Giảm giá ${m.ten} 5.000">−</button><input type="text" id="gia-${m.id}" inputmode="numeric" autocomplete="off" placeholder="Nhập giá" value="${gia[m.id]?tien(gia[m.id]).slice(0,-1):''}"><button data-a="tang" data-v="${m.id}" aria-label="Tăng giá ${m.ten} 5.000">+</button></div>`).join('')+'<button class="to" style="width:100%" data-a="luugia">Lưu giá</button>'
  $('m').innerHTML=h;$('chan').innerHTML=c
 }
 function veTam(){
@@ -176,7 +179,8 @@ const A={
  xongtien(){const n=+$('sotien').value.replace(/\D/g,'');if(!n)return bao('Chưa nhập số tiền');T={ck:0,dua:n};veTam()},
  async luu(){if(dangLuu)return;dangLuu=true;const n=new Date(),d=gio(),t=cong(d),dua=T.dua,b={id:ma(),ngay:ngayCua(n),luc:n.getTime(),dong:d,tien:t,ck:T.ck?1:0}
   try{await kho.them(b);can={};nho.put('can',can);dong();ve();bao('Đã lưu '+tien(t)+(!b.ck&&dua>t?'. Thối lại '+tien(dua-t):''));taiNay()}catch(e){loi()}dangLuu=false},
- async luugia(){const m=MON.map(x=>({id:x.id,ten:x.ten,u:'kg',gia:+$('gia-'+x.id).value.replace(/\D/g,'')||0}));if(m.every(x=>!x.gia))return bao('Chưa nhập giá')
+ bot(id){$('gia-'+id).value=tien(Math.max(5000,docGia(id)-5000)).slice(0,-1)}, tang(id){$('gia-'+id).value=tien(docGia(id)+5000).slice(0,-1)},
+ async luugia(){const m=MON.map(x=>({id:x.id,ten:x.ten,u:'kg',v:1,gia:docGia(x.id)}));if(m.every(x=>!x.gia))return bao('Chưa nhập giá')
   try{for(const x of m)if(x.gia){await kho.luuMon(x);gia[x.id]=x.gia}A.tab('ban');bao('Đã lưu giá')}catch(e){loi()}},
  lui(){doiNgay(-1)}, toi(){if(ngay<nay())doiNgay(1)},
  async xoaban(v){if(hoi!==v){hoi=v;return ve()}hoi='';try{await kho.xoa(ban.find(b=>b.id===v));await taiSo();taiNay();bao('Đã xóa đơn')}catch(e){loi()}},
@@ -185,8 +189,10 @@ const A={
  dong(){dong()}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!kho)return;const a=b.dataset.a;if(a==='nen'){if(e.target===b)dong();return}A[a](b.dataset.v)})
-document.addEventListener('input',e=>{if(e.target.id.startsWith('gia-')||e.target.id==='sotien'){const n=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=n?tien(+n).slice(0,-1):''}})
+document.addEventListener('input',e=>{if(e.target.id.startsWith('gia-')||e.target.id==='sotien'){const t=e.target,sau=t.value.slice(t.selectionStart).replace(/\D/g,'').length,n=t.value.replace(/\D/g,'').slice(0,9);t.value=n?tien(+n).slice(0,-1):'';let i=t.value.length;for(let k=sau;k>0&&i>0;)if(/\d/.test(t.value[--i]))k--;t.setSelectionRange(i,i)}})
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='soky')return A.xongky();if(e.key==='Enter'&&e.target.id==='sotien')return A.xongtien();if(e.key==='Escape'&&T)dong()})
+// chạm vào ô giá là chọn hết để gõ số mới
+document.addEventListener('focusin',e=>{const t=e.target;if(t.id.startsWith('gia-'))setTimeout(()=>{if(document.activeElement===t)t.setSelectionRange(0,t.value.length)},60)})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&kho)taiNay()})
 // nút Back của Android
 window.quayLai=()=>{if(T){dong();return true}if(tab!=='ban'){A.tab('ban');return true}return false}
