@@ -35,7 +35,7 @@ nav button[aria-current=page]{color:var(--do);border-color:var(--do)}
 <header><h1>Chả Cô Trang</h1><button data-a="tab" data-v="so">Hôm nay<b id="nay">0đ</b></button></header>
 <style>
 .the{border:2px solid var(--ke);border-radius:14px;padding:10px;margin-bottom:12px}.ten{display:flex;align-items:center;gap:10px;min-height:70px}.ten img{width:62px;height:62px;object-fit:contain}.ten>div:nth-child(2){flex:1}.ten b{display:block;font-size:21px;line-height:1.2}.kq{text-align:right}.kq b{color:var(--do);white-space:nowrap}.kq .xoa{padding:0 0 0 24px}
-.ky{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.ky button{background:var(--nhat);border:2px solid var(--ke);border-radius:10px;height:52px;white-space:nowrap;font-size:15px}.ky b{font-size:20px}.ky .khac{grid-column:span 2;font-weight:800;font-size:16px}.ky button[aria-pressed=true]{background:var(--do);border-color:var(--do);color:#fff}
+.ky{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.ky button{background:var(--nhat);border:2px solid var(--ke);border-radius:10px;height:52px;white-space:nowrap;font-size:15px}.ky b{font-size:24px}.ky .khac{grid-column:span 2;font-weight:800;font-size:16px}.ky button[aria-pressed=true]{background:var(--do);border-color:var(--do);color:#fff}
 .nhanh button{border:2px solid var(--ke)}.nhanh .khac{grid-column:1/-1}.nhanh button[aria-pressed=true]{background:var(--do);border-color:var(--do);color:#fff}
 .qr{text-align:center}.qr svg{display:block;width:min(100%,270px);height:auto;margin:auto}.qr b{display:block;font-size:19px}
 .gia{margin:14px 0 6px;font-size:19px}.chinh{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-bottom:18px}.chinh button{background:var(--nhat);border:2px solid var(--ke);border-radius:10px;font-size:26px;font-weight:800}.chinh input{text-align:center;font-weight:800;font-size:22px}
@@ -72,7 +72,7 @@ label{display:grid;gap:4px;font-weight:800}input[type=text]{height:54px;border:2
 const $=i=>document.getElementById(i), N=window.App||null
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const tien=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.')+'đ'
-const luong=(q,u)=>u==='kg'?(q===500?'Nửa ký':q<1000?q+' g':String(q/1000).replace('.',',')+' ký'):q+' cái'
+const luong=(q,u)=>u==='kg'?(q===500?'0,5 ký':q<1000?q+' g':String(q/1000).replace('.',',')+' ký'):q+' cái'
 const p2=n=>String(n).padStart(2,'0'), ngayCua=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())
 const nay=()=>ngayCua(new Date()), ma=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 const cong=l=>l.reduce((a,x)=>a+x.tien,0)
@@ -103,7 +103,7 @@ const khoWeb=(db,id)=>{const g='data/users/'+id,cm=db.collection(g),cn=db.collec
  async thang(t){return(await cn.where('ngay','>=',t+'-01').where('ngay','<=',t+'-31').get()).docs.reduce((a,d)=>a+cong(d.data().ds||[]),0)}}}
 
 const MON=[{id:'cha-lua',ten:'Chả lụa',gia:160000,anh:'cha-lua.webp'},{id:'gio-thu',ten:'Giò thủ',gia:160000,anh:'gio-thu.webp'}]
-const KY=[[500,'Nửa'],[1000,'1'],[1500,'1,5'],[2000,'2'],[3000,'3'],[5000,'5']], TO=[100000,200000,500000]
+const KY=[[500,'0,5'],[1000,'1'],[1500,'1,5'],[2000,'2'],[3000,'3'],[5000,'5']], TO=[100000,200000,500000]
 let kho=null, tab='ban', gia={}, can=nho.get('can',{}), ngay=nay(), ban=[], thang=0, T=null, hoi='', hen=0, dangLuu=false
 const bao=s=>{$('bao').textContent=s;$('bao').hidden=false;clearTimeout(hen);hen=setTimeout(()=>$('bao').hidden=true,2600)}
 const loi=()=>bao('Chưa lưu được. Kiểm tra mạng rồi thử lại.')
@@ -128,7 +128,7 @@ function ve(){
  else if(tab==='ban'){
   const t=cong(gio())
   h=MON.map(m=>`<section class="the"><div class="ten"><img src="${m.anh}" alt=""><div><b>${m.ten}</b>${gia[m.id]?tien(gia[m.id])+'/ký':'Chưa có giá'}</div><div class="kq">${can[m.id]?`<b>${luong(can[m.id],'kg')}</b><button class="xoa" data-a="bo" data-v="${m.id}" aria-label="Xóa ${m.ten}">Xóa</button>`:''}</div></div>
-  <div class="ky">${KY.map(([q,n])=>`<button data-a="ky" data-v="${m.id}:${q}" aria-pressed="${can[m.id]===q}" aria-label="${m.ten} ${n} ký"><b>${n}</b> ký</button>`).join('')}<button class="khac" data-a="khac" data-v="${m.id}" aria-pressed="${!!can[m.id]&&!KY.some(k=>k[0]===can[m.id])}" aria-label="${m.ten} số ký khác">+ Số ký khác</button></div></section>`).join('')
+  <div class="ky">${KY.map(([q,n])=>`<button data-a="ky" data-v="${m.id}:${q}" aria-pressed="${can[m.id]===q}" aria-label="${m.ten} ${n} ký"><b>${n}</b></button>`).join('')}<button class="khac" data-a="khac" data-v="${m.id}" aria-pressed="${!!can[m.id]&&!KY.some(k=>k[0]===can[m.id])}" aria-label="${m.ten} số ký khác">+ Số khác</button></div></section>`).join('')
   c=`<div class="tinh"><div>Tổng cộng<b>${tien(t)}</b></div><button class="to" data-a="thu" ${t?'':'disabled'}>Tính tiền</button></div>`
  }else if(tab==='so'){
   const d=new Date(ngay+'T12:00'),ten=ngay===nay()?'Hôm nay':['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][d.getDay()]
@@ -148,7 +148,7 @@ function veTam(){
  if(!T){$('tam').innerHTML='';return}
  if(T.k==='khac'){const m=MON.find(x=>x.id===T.id)
   $('tam').innerHTML=`<div class="nen" data-a="nen"><div class="tam" role="dialog" aria-modal="true"><div class="dau"><b>${m.ten}: mua mấy ký?</b><button class="xoa" data-a="dong">Đóng</button></div>
-  <div class="nhanh">${[4,6,7,8,10,20].map(n=>`<button data-a="kykhac" data-v="${n*1000}">${n} ký</button>`).join('')}</div>
+  <div class="nhanh">${[4,6,7,8,10,20].map(n=>`<button data-a="kykhac" data-v="${n*1000}" aria-label="${n} ký">${n}</button>`).join('')}</div>
   <label>Hoặc nhập số ký<input type="text" id="soky" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Ví dụ 12 hoặc 2,5"></label><button class="to" data-a="xongky">Chọn</button></div></div>`;return}
  const t=cong(gio()),n=T.dua
  if(T.k==='tien'){$('tam').innerHTML=`<div class="nen" data-a="nen"><div class="tam" role="dialog" aria-modal="true"><div class="dau"><b>Khách đưa bao nhiêu?</b><button class="xoa" data-a="dong">Đóng</button></div><div class="tong">Khách phải trả<b>${tien(t)}</b></div>
