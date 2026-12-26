@@ -37,7 +37,7 @@ nav button[aria-current=page]{color:var(--do);border-color:var(--do)}
 .the{border:2px solid var(--ke);border-radius:14px;padding:10px;margin-bottom:12px}.ten{display:flex;align-items:center;gap:10px;min-height:70px}.ten img{width:62px;height:62px;object-fit:contain}.ten>div:nth-child(2){flex:1}.ten b{display:block;font-size:21px;line-height:1.2}.kq{text-align:right}.kq b{color:var(--do);white-space:nowrap}.kq .xoa{padding:0 0 0 24px}
 .ky{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.ky button{background:var(--nhat);border:2px solid var(--ke);border-radius:10px;height:52px;white-space:nowrap;font-size:15px}.ky b{font-size:24px}.ky .khac{grid-column:span 2;font-weight:800;font-size:16px}.ky button[aria-pressed=true]{background:var(--do);border-color:var(--do);color:#fff}
 .nhanh button{border:2px solid var(--ke)}.nhanh .khac{grid-column:1/-1}.nhanh button[aria-pressed=true]{background:var(--do);border-color:var(--do);color:#fff}
-.qr{text-align:center}.qr svg{display:block;width:min(100%,270px);height:auto;margin:auto}.qr b{display:block;font-size:19px}
+.qr{text-align:center}.qr b.ma{display:inline;font-size:17px}.tt{margin-top:8px;padding:10px;border-radius:10px;background:var(--vang);font-weight:800}.ok{text-align:center;justify-items:center;padding:28px 16px}.ok>b{font:400 38px/1.1 Bien,Chu;color:var(--do)}.ok .to{width:100%}.qr svg{display:block;width:min(100%,240px);height:auto;margin:auto}.qr b{display:block;font-size:19px}
 .gia{margin:14px 0 6px;font-size:19px}.chinh{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-bottom:18px}.chinh button{background:var(--nhat);border:2px solid var(--ke);border-radius:10px;font-size:26px;font-weight:800}.chinh input{text-align:center;font-weight:800;font-size:22px}
 .dong{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ke);min-height:60px}
 .dong>button:first-child,.dong>div:first-child{flex:1;text-align:left;padding:8px 0;overflow-wrap:anywhere}
@@ -110,12 +110,14 @@ const loi=()=>bao('Chưa lưu được. Kiểm tra mạng rồi thử lại.')
 const gio=()=>MON.filter(m=>can[m.id]&&gia[m.id]).map(m=>({ten:m.ten,u:'kg',gia:gia[m.id],q:can[m.id],tien:Math.round(gia[m.id]*can[m.id]/1000)}))
 const doiCan=()=>{nho.put('can',can);ve()}
 // VietQR: mã chuyển khoản theo chuẩn EMVCo, có sẵn số tiền
-const TK={bin:'970432',nh:'VPBank',so:'0347871904',nd:'Cha Co Trang'}
+const TK={bin:'970432',nh:'VPBank',so:'0347871904'}
+// địa chỉ cầu nối SePay (cau-noi/cau.gs). Để trống: người bán tự xem tiền về rồi bấm xác nhận
+const CAU=''
 const o=(id,v)=>id+p2(v.length)+v
-function maQR(t){let c=0xFFFF;const s=o('00','01')+o('01','12')+o('38',o('00','A000000727')+o('01',o('00',TK.bin)+o('01',TK.so))+o('02','QRIBFTTA'))+o('53','704')+o('54',String(t))+o('58','VN')+o('62',o('08',TK.nd))+'6304'
+function maQR(t,nd){let c=0xFFFF;const s=o('00','01')+o('01','12')+o('38',o('00','A000000727')+o('01',o('00',TK.bin)+o('01',TK.so))+o('02','QRIBFTTA'))+o('53','704')+o('54',String(t))+o('58','VN')+o('62',o('08',nd))+'6304'
  for(const k of s){c^=k.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=(c&0x8000?c<<1^0x1021:c<<1)&0xFFFF}
  return s+c.toString(16).toUpperCase().padStart(4,'0')}
-function veQR(t){try{const q=qrcode(0,'M');q.addData(maQR(t));q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){return'<p>Chưa vẽ được mã, chuyển theo số tài khoản bên dưới.</p>'}}
+function veQR(t,nd){try{const q=qrcode(0,'M');q.addData(maQR(t,nd));q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){return'<p>Chưa vẽ được mã, chuyển theo số tài khoản bên dưới.</p>'}}
 // giá đã lưu ở bản này có v:1; chưa có thì dùng giá đặt sẵn trong MON
 async function taiGia(){for(const m of MON)gia[m.id]=m.gia;const l=await kho.mon();for(const m of MON){const x=l.find(y=>y.id===m.id&&y.v===1);if(x&&+x.gia)gia[m.id]=+x.gia}}
 // gõ 160 hiểu là 160.000
@@ -146,6 +148,7 @@ function ve(){
 }
 function veTam(){
  if(!T){$('tam').innerHTML='';return}
+ if(T.k==='xong'){$('tam').innerHTML=`<div class="nen"><div class="tam ok" role="dialog" aria-modal="true"><svg viewBox="0 0 100 100" width="120" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="var(--la)"/><path d="M27 52l16 16 31-34" fill="none" stroke="var(--vang)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${tien(T.tien)}</b><p>${T.tu?'Tiền đã về tài khoản '+TK.nh:'Bạn đã xác nhận nhận được chuyển khoản'}</p><p>Đã lưu vào sổ</p><button class="to" data-a="dong">Đơn mới</button></div></div>`;return}
  if(T.k==='khac'){const m=MON.find(x=>x.id===T.id)
   $('tam').innerHTML=`<div class="nen" data-a="nen"><div class="tam" role="dialog" aria-modal="true"><div class="dau"><b>${m.ten}: mua mấy ký?</b><button class="xoa" data-a="dong">Đóng</button></div>
   <div class="nhanh">${[4,6,7,8,10,20].map(n=>`<button data-a="kykhac" data-v="${n*1000}" aria-label="${n} ký">${n}</button>`).join('')}</div>
@@ -155,16 +158,25 @@ function veTam(){
   <label>Số tiền (đồng)<input type="text" id="sotien" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 700.000"></label><button class="to" data-a="xongtien">Chọn</button></div></div>`;return}
  let h=`<div class="dau"><b>Tính tiền</b><button class="xoa" data-a="dong">Đóng</button></div><div class="tong">${gio().map(x=>x.ten+' '+luong(x.q,'kg')).join(' + ')}<b>${tien(t)}</b></div>
  <div class="hai"><button data-a="ck" data-v="0" aria-pressed="${!T.ck}">Tiền mặt</button><button data-a="ck" data-v="1" aria-pressed="${!!T.ck}">Quét mã QR</button></div>`
- if(T.ck)h+=`<div class="qr">${veQR(t)}<b>${TK.nh} ${TK.so}</b>Khách quét là có sẵn ${tien(t)}</div>`
+ if(T.ck)h+=`<div class="qr">${veQR(t,T.ma)}<b>${TK.nh} ${TK.so}</b>Nội dung: <b class="ma">${T.ma}</b><div id="tt" class="tt" role="status">${CAU?'Đang chờ tiền về…':'Xem VPBank báo có '+tien(t)+', nội dung '+T.ma+' rồi mới bấm bên dưới'}</div></div>`
  if(!T.ck)h+=`<div class="so"><span>Khách đưa</span><b>${tien(n)}</b></div><div class="nhanh">${TO.map(v=>`<button data-a="to" data-v="${v}" aria-pressed="${n===v}">${tien(v).slice(0,-1)}</button>`).join('')}<button class="khac" data-a="tienkhac" aria-pressed="${n>0&&!TO.includes(n)}">+ Số tiền khác</button></div>
  <div class="thoi">${!n?'<span>Chọn số tiền khách đưa</span>':(n<t?`<span>Còn thiếu</span><b>${tien(t-n)}</b>`:`<span>Thối lại</span><b>${tien(n-t)}</b>`)}</div>`
- h+=`<button class="to" data-a="luu" ${!T.ck&&n&&n<t?'disabled':''}>${T.ck?'Đã nhận được tiền':'Xong'}</button>`
+ h+=`<button class="to" data-a="luu" ${!T.ck&&n&&n<t?'disabled':''}>${T.ck?(CAU?'Tự xác nhận đã nhận tiền':'Đã nhận được tiền'):'Xong'}</button>`
  $('tam').innerHTML=`<div class="nen" data-a="nen"><div class="tam" role="dialog" aria-modal="true">${h}</div></div>`
 }
 async function taiSo(){try{const d=ngay,[b,t]=await Promise.all([kho.ban(d),kho.thang(d.slice(0,7))]);if(d!==ngay)return;ban=b;thang=t;if(tab==='so')ve()}catch(e){bao('Chưa mở được sổ. Kiểm tra mạng.')}}
 async function taiNay(){try{$('nay').textContent=tien(cong(await kho.ban(nay())))}catch(e){}}
 const doiNgay=n=>{const d=new Date(ngay+'T12:00');d.setDate(d.getDate()+n);ngay=ngayCua(d);hoi='';ban=[];ve();taiSo()}
 const dong=()=>{T=null;hoi='';veTam()}
+// Hỏi cầu nối mỗi 4 giây xem tiền của đơn này đã về chưa, tối đa 15 phút
+async function doiTien(){const L=T;if(!CAU||!L||!L.ck||L.doi)return;L.doi=true;const het=Date.now()+9e5
+ while(T===L&&L.ck&&Date.now()<het){
+  let k=null;if(!document.hidden)try{k=await(await fetch(CAU+'?ma='+L.ma+'&tien='+cong(gio()))).json()}catch(e){k={tt:'loi'}}
+  if(T!==L||!L.ck)break
+  if(k&&k.tt==='du'){$('tt').textContent='Tiền đã về, đang lưu…';await A.luu(true);if(T!==L)return}
+  else if(k&&$('tt'))$('tt').textContent=k.tt==='thieu'?'Mới nhận '+tien(k.nhan)+', còn thiếu '+tien(cong(gio())-k.nhan):k.tt==='loi'?'Chưa hỏi được ngân hàng. Xem VPBank NEO trên điện thoại.':'Đang chờ tiền về…'
+  await new Promise(r=>setTimeout(r,4000))}
+ L.doi=false;if(T===L&&L.ck&&$('tt'))$('tt').textContent='Đã chờ 15 phút chưa thấy tiền. Xem VPBank NEO trên điện thoại.'}
 const chep=s=>{if(N){N.share(s);return}navigator.clipboard.writeText(s).then(()=>bao('Đã chép. Dán vào Zalo để gửi.'),()=>bao('Máy không cho chép.'))}
 
 const A={
@@ -174,11 +186,12 @@ const A={
  kykhac(v){can[T.id]=+v;dong();doiCan()},
  xongky(){const n=Math.round(parseFloat($('soky').value.trim().replace(',','.'))*1000);if(!(n>0&&n<=999000))return bao('Nhập số ký, ví dụ 12 hoặc 2,5');A.kykhac(n)},
  bo(v){delete can[v];doiCan()},
- thu(){T={ck:0,dua:0};veTam()}, ck(v){T.ck=+v;veTam()}, to(v){T.dua=T.dua===+v?0:+v;veTam()},
+ thu(){let ma=nho.get('ma','');if(!ma){ma='CT'+String(crypto.getRandomValues(new Uint32Array(1))[0]%1e8).padStart(8,'0');nho.put('ma',ma)}T={ck:0,dua:0,ma};veTam()},
+ ck(v){T.ck=+v;veTam();doiTien()}, to(v){T.dua=T.dua===+v?0:+v;veTam()},
  tienkhac(){T={...T,k:'tien'};veTam();$('sotien').focus()},
- xongtien(){const n=+$('sotien').value.replace(/\D/g,'');if(!n)return bao('Chưa nhập số tiền');T={ck:0,dua:n};veTam()},
- async luu(){if(dangLuu)return;dangLuu=true;const n=new Date(),d=gio(),t=cong(d),dua=T.dua,b={id:ma(),ngay:ngayCua(n),luc:n.getTime(),dong:d,tien:t,ck:T.ck?1:0}
-  try{await kho.them(b);can={};nho.put('can',can);dong();ve();bao('Đã lưu '+tien(t)+(!b.ck&&dua>t?'. Thối lại '+tien(dua-t):''));taiNay()}catch(e){loi()}dangLuu=false},
+ xongtien(){const n=+$('sotien').value.replace(/\D/g,'');if(!n)return bao('Chưa nhập số tiền');T={ck:0,dua:n,ma:T.ma};veTam()},
+ async luu(tu){if(dangLuu||!T)return;const L=T;dangLuu=true;const n=new Date(),d=gio(),t=cong(d),dua=L.dua,b={id:ma(),ngay:ngayCua(n),luc:n.getTime(),dong:d,tien:t,ck:L.ck?1:0,...(L.ck?{ma:L.ma,tu:tu===true?1:0}:{})}
+  try{await kho.them(b);can={};nho.put('can',can);nho.put('ma','');if(b.ck){T={k:'xong',tien:t,tu:tu===true};veTam();ve()}else{dong();ve()}if(!b.ck)bao('Đã lưu '+tien(t)+(!b.ck&&dua>t?'. Thối lại '+tien(dua-t):''));taiNay()}catch(e){loi()}dangLuu=false},
  bot(id){$('gia-'+id).value=tien(Math.max(5000,docGia(id)-5000)).slice(0,-1)}, tang(id){$('gia-'+id).value=tien(docGia(id)+5000).slice(0,-1)},
  async luugia(){const m=MON.map(x=>({id:x.id,ten:x.ten,u:'kg',v:1,gia:docGia(x.id)}));if(m.every(x=>!x.gia))return bao('Chưa nhập giá')
   try{for(const x of m)if(x.gia){await kho.luuMon(x);gia[x.id]=x.gia}A.tab('ban');bao('Đã lưu giá')}catch(e){loi()}},
